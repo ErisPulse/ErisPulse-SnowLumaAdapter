@@ -94,6 +94,8 @@ result = await snowluma.Api.call("upload_foward_msg", messages=[...])  # upload_
 | 33001 | 网络错误 | HTTP 调用失败、API 调用超时 |
 | 34100 | 平台错误 | 响应格式异常（原始数据保留在 `snowluma_raw`） |
 
+标准文件动作（`upload_file` / `get_file` / 分片传输）由适配器映射或透传给 OB11 后端：后端未实现时原样返回其后端错误码，适配器不代答 `10002`。
+
 ### 账户字段双兼容与 send_context
 
 - `call_api` 同时接受标准字段 `account_id` 与旧字段名 `_account_id`（标准名优先）；框架 ApiDSL 自动适配，模块代码推荐使用 `account_id`
