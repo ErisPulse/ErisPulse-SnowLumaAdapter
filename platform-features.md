@@ -6,16 +6,17 @@ SnowLumaAdapter 是基于 SnowLuma 后端（NTQQ hook）构建的适配器，使
 
 ## 文档信息
 
-- 对应模块版本: 0.3.4
+- 对应模块版本: 0.3.6
 - 维护者: ErisPulse
 - 协议版本: OneBot v11（NapCat/go-cqhttp 兼容扩展）
-- 最后更新: 2026-11-10
+- 最后更新: 2026-12-11
+- 官方文档来源: SnowLuma API 动作目录（SnowLumaDocs `public/api/catalog.json`，同步自 SnowLuma@84f4cde，共 193 项）；动作语义以 SnowLuma 运行时 `packages/onebot/src/actions/` 为准（上游仓库已转私有，公开存档镜像 https://github.com/zhx57/SnowLuma 、https://github.com/XingYunStar/snowluma ）。go-cqhttp 动作语义见 https://docs.go-cqhttp.org/api/ 。
 
 ## 基本信息
 
 - 平台简介：SnowLuma 是基于 NTQQ hook 的 QQ 协议实现，API 全面向 NapCat 对齐，通过 OneBot v11 协议对外提供服务（默认端口：HTTP 3000、WS 3001）
 - 适配器名称：SnowLumaAdapter
-- 支持的协议/API版本：OneBot V11（官方动作目录共 200 个动作，适配器全量覆盖；全面兼容 NapCat，可直接连接 NapCat 后端）
+- 支持的协议/API版本：OneBot V11（适配器封装 200 个动作，完整覆盖官方动作目录并含上游运行时新增动作；全面兼容 NapCat，可直接连接 NapCat 后端）
 - 多账户支持：默认多账户架构，支持同时配置和运行多个账户
 - 配置键名：`SnowLuma_Adapter`
 - i18n：支持 5 语言（zh-CN / zh-TW / en / ja / ru）
@@ -44,7 +45,7 @@ SnowLuma 使用 OB11 协议，标准动作与事件转换与 OneBot11 适配器�
 | leave_group | set_group_leave | 退出群 |
 | upload_file | upload_group_file / upload_private_file | 扩展 group_id/user_id 参数；file 参数形态按实现能力回退（本地路径 → base64:// → 临时文件） |
 
-> **文件上传实现差异**：OB11 各实现对 `upload_group_file` / `upload_private_file` 的 `file` 参数支持不同——go-cqhttp 仅接受本地路径，NapCat/SnowLuma 支持 `base64://`。适配器发送前按来源选择形态：本地路径直传（失败回退 `base64://`）；bytes/URL 先 `base64://`，后端拒绝时写临时文件以本地路径重试，并记忆该账户的 base64 拒绝（后续直走临时文件，临时文件用后即删）。两次尝试均失败时透传最后一次后端响应。`Send.File` 与 `Send.UploadGroupFile` 同口径。
+> **文件上传实现差异**：OB11 各实现对 `upload_group_file` / `upload_private_file` 的 `file` 参数支持不同——go-cqhttp 仅接受本地路径（[官方 API](https://docs.go-cqhttp.org/api/#上传群文件)：`file` 为「本地文件路径」，「只能上传本地文件」），NapCat/SnowLuma 支持 `base64://`（SnowLuma 运行时 `f.file()` 接受「Local path / URL / base64」，见存档镜像 `packages/onebot/src/action-kit.ts`）。适配器发送前按来源选择形态：本地路径直传（失败回退 `base64://`）；bytes/URL 先 `base64://`，后端拒绝时写临时文件以本地路径重试，并记忆该账户的 base64 拒绝（后续直走临时文件，临时文件用后即删）。两次尝试均失败时透传最后一次后端响应。`Send.File` 与 `Send.UploadGroupFile` 同口径。
 
 ### 基本用法
 
@@ -96,7 +97,7 @@ result = await snowluma.Api.call("upload_foward_msg", messages=[...])  # upload_
 | 33001 | 网络错误 | HTTP 调用失败、API 调用超时 |
 | 34100 | 平台错误 | 响应格式异常（原始数据保留在 `snowluma_raw`） |
 
-标准文件动作（`upload_file` / `get_file` / 分片传输）由适配器映射或透传给 OB11 后端：后端未实现时原样返回其后端错误码，适配器不代答 `10002`。
+标准文件动作（`upload_file` / `get_file` / 分片传输）由适配器映射或透传给 OB11 后端：后端未实现时原样返回其后端错误码，适配器不代答 `10002`。`get_file` 为资源查询动作（SnowLuma 仅解析已缓存的图片/语音 id，群文件须用 `get_group_file_url` / `get_private_file_url`，见存档镜像 `packages/onebot/src/actions/extended.ts`；go-cqhttp 无 `get_file`，仅有 `download_file`），与消息内 file 附件段不混用；平台真实失败（如 SnowLuma `get_file` 缓存未命中返回 `ACTION_FAILED`）按原始 retcode 透传。
 
 ### 账户字段双兼容与 send_context
 
@@ -232,7 +233,7 @@ result = await snowluma.Api.get_forward_msg(id="resid_xxx")
 
 ## OB11 扩展动作（Api DSL）
 
-官方动作目录共 **200 个动作**，适配器类型化封装 169 个（`OB11ExtensionApi` 127 个通用 + `SnowLumaExtensionApi` 42 个 SnowLuma 特有），其余为 Core 直调 / ApiDSL 透传 / 服务端别名，逐条状态见适配器仓库 [覆盖对照表](https://github.com/ErisPulse/ErisPulse-SnowLumaAdapter/blob/main/docs/api-coverage.md)。
+适配器封装 **200 个动作**（192 个公开动作 + 8 个兼容别名），完整覆盖官方动作目录（SnowLumaDocs API catalog @84f4cde 共 193 项）并含上游运行时新增动作；类型化封装 169 个（`OB11ExtensionApi` 127 个通用 + `SnowLumaExtensionApi` 42 个 SnowLuma 特有），其余为 Core 直调 / ApiDSL 透传 / 服务端别名，逐条状态见适配器仓库 [覆盖对照表](https://github.com/ErisPulse/ErisPulse-SnowLumaAdapter/blob/main/docs/api-coverage.md)。上游后续新增动作（如 `*_qzone_public_*` 系列）尚未类型化封装，可经 `Api.call` 透传调用。
 全部动作均可通过 `Api.call("action_name", ...)` 直接调用（SnowLuma/NapCat 通用部分跨后端可移植）。分组概览：
 
 | 分组 | 代表动作 |

@@ -10,7 +10,8 @@
 
 ### 变更
 
-- 明确标准文件动作信号口径：`upload_file` 原生映射 OB11 `upload_group_file` / `upload_private_file`；`get_file` 与分片传输动作按 OB11 后端能力透传，后端不支持时原样返回其后端错误码，适配器不代答 `10002`。
+- 明确标准文件动作信号口径：`upload_file` 原生映射 OB11 `upload_group_file` / `upload_private_file`；`get_file` 与分片传输动作按 OB11 后端能力透传，后端不支持时原样返回其后端错误码，适配器不代答 `10002`。`get_file` 资源查询语义与消息 file 附件段区分。
+- 校正动作覆盖声明：200 为适配器封装数（192 公开 + 8 兼容别名），完整覆盖官方动作目录（SnowLumaDocs catalog @84f4cde 共 193 项）并含上游运行时新增动作；上游后续新增动作经 `Api.call` 透传。platform-features 补充官方文档引用，文档版本标记同步 0.3.6。
 
 ### 修复
 

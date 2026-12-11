@@ -33,7 +33,7 @@
 - **完整 OneBot v11 协议**：OB12 标准 ApiDSL 自动映射动作名（`get_self_info` → `get_login_info` 等）
 - **合并转发**：`MergeForward` 三级回退（专用端点 → `upload_forward_msg` resid → 直发 node 段），`Raw_ob12` 纯 node 段自动路由
 - **全面兼容 NapCat**：`url` 指向 NapCat 正向 WS 即可直接使用，或以 server 模式接收 NapCat 反向 WS
-- **169 个类型化封装方法**（IDE 补全），覆盖官方全部 **200 个动作**（[覆盖对照表](docs/api-coverage.md)）：
+- **169 个类型化封装方法**（IDE 补全），封装 **200 个动作**（完整覆盖官方动作目录，[覆盖对照表](docs/api-coverage.md)）：
   拍一拍 / QQ空间（含说说详情、拉黑、权限）/ 群相册（含上传图片视频）/ 群文件全管理 / AI 语音 /
   系统表情 / 流式上传下载 / 闪传 / 收藏表情 / 消息历史 / 精华 / 已读状态 / OCR / Ark 卡片 等
 - **Send 快捷封装**：`AIRecord`（AI 语音）/ `CustomFace`（收藏表情）/ `FlashMsg`（闪传）/

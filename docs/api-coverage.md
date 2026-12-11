@@ -1,6 +1,6 @@
 # SnowLumaAdapter × 官方 API 覆盖对照表
 
-- 官方动作目录：`snowluma` API 文档数据源，共 **200 个动作**
+- 动作覆盖：共 **200 个动作**（192 个公开动作 + 8 个兼容别名），完整覆盖官方动作目录（SnowLumaDocs `public/api/catalog.json` @84f4cde 共 193 项）并含上游运行时新增动作；上游后续新增动作可经 `Api.call` 透传
 - 通用封装（OB11ExtensionApi）：127 个 ｜ SnowLuma 特有封装（SnowLumaExtensionApi）：42 个 ｜ Core 直调：26 个 ｜ ApiDSL 透传：3 个 ｜ 别名：2 个 ｜ 未封装：0 个
 - 未封装动作均可通过 `adapter.Api.call("动作名", ...)` 或 `adapter.call_api(动作名, _account_id=..., ...)` 透明调用
 
