@@ -12,6 +12,10 @@
 
 - 明确标准文件动作信号口径：`upload_file` 原生映射 OB11 `upload_group_file` / `upload_private_file`；`get_file` 与分片传输动作按 OB11 后端能力透传，后端不支持时原样返回其后端错误码，适配器不代答 `10002`。
 
+### 修复
+
+- 文件上传不再固定 `base64://`：OB11 实现对该形态支持不一（go-cqhttp 的 `upload_group_file`/`upload_private_file` 仅接受本地路径，NapCat/SnowLuma 支持 base64）。`Api.upload_file`、`Send.File` 与 `Send.UploadGroupFile` 发送前按来源选择形态——本地路径直传（失败回退 base64），bytes/URL 先 base64、后端拒绝时写临时文件以本地路径重试并记忆账户能力（临时文件用后即删）；两次均失败透传最后一次后端响应。`Send.File` 改经 `upload_group_file`/`upload_private_file` 发送（原 `send_msg` file 段仅部分实现支持）。
+
 ## [0.3.5] - 2026/11/10
 
 ### 修复

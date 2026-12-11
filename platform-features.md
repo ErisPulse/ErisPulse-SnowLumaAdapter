@@ -42,7 +42,9 @@ SnowLuma 使用 OB11 协议，标准动作与事件转换与 OneBot11 适配器�
 | get_user_info | get_stranger_info | 字段标准化 |
 | delete_message | delete_msg | 撤回消息 |
 | leave_group | set_group_leave | 退出群 |
-| upload_file | upload_group_file / upload_private_file | 扩展 group_id/user_id 可选参数 |
+| upload_file | upload_group_file / upload_private_file | 扩展 group_id/user_id 参数；file 参数形态按实现能力回退（本地路径 → base64:// → 临时文件） |
+
+> **文件上传实现差异**：OB11 各实现对 `upload_group_file` / `upload_private_file` 的 `file` 参数支持不同——go-cqhttp 仅接受本地路径，NapCat/SnowLuma 支持 `base64://`。适配器发送前按来源选择形态：本地路径直传（失败回退 `base64://`）；bytes/URL 先 `base64://`，后端拒绝时写临时文件以本地路径重试，并记忆该账户的 base64 拒绝（后续直走临时文件，临时文件用后即删）。两次尝试均失败时透传最后一次后端响应。`Send.File` 与 `Send.UploadGroupFile` 同口径。
 
 ### 基本用法
 
@@ -133,7 +135,7 @@ await snowluma.Send.To("group", group_id).At(123456).Reply(msg_id).Text("回复�
 - `.Voice(file: Union[str, bytes], filename: str = "voice.amr")`：发送语音消息。
 - `.Video(file: Union[str, bytes], filename: str = "video.mp4")`：发送视频消息。
 - `.Face(id: Union[str, int])`：发送 QQ 表情。
-- `.File(file: Union[str, bytes], filename: str = "file.dat")`：发送文件。
+- `.File(file: Union[str, bytes], filename: str = None)`：发送文件到当前会话（经 `upload_group_file` / `upload_private_file`；本地路径直传，bytes/base64:///data:/URL 按实现能力 base64/临时文件回退）。
 - `.MergeForward(nodes, title="合并聊天记录")`：发送合并转发消息（见下节）。
 - `.Raw_ob12(message: List[Dict], **kwargs)`：发送 OneBot12 格式消息（自动转换为 OB11；纯 node 段列表自动路由合并转发）。
 - `.Recall(message_id: Union[str, int])`：撤回消息。
@@ -192,7 +194,7 @@ result = await snowluma.Api.get_forward_msg(id="resid_xxx")
 
 ### 群文件 / 消息历史 / 已读状态
 
-- `.UploadGroupFile(file, name)`：上传群文件（需 `To("group", group_id)`）。
+- `.UploadGroupFile(file, name)`：上传群文件（需 `To("group", group_id)`；本地路径直传，bytes/base64:///data:/URL 按实现能力 base64/临时文件回退）。
 - `.GetGroupFileUrl(file_id)`：获取群文件下载链接。
 - `.GetGroupMsgHistory(message_id=0, count=20)`：获取群消息历史（message_id=0 从最新开始）。
 - `.GetFriendMsgHistory(user_id, count=20)`：获取好友消息历史。
